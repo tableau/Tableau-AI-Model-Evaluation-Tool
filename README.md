@@ -12,6 +12,11 @@ source.
 The tool is a single program that runs on your own computer. There is nothing to
 install on the server.
 
+![The tool in use: the welcome dialog, an evaluation in progress, and the results page with each answer beside its expected answer and its scores](assets/demo.gif)
+
+**[Watch the full demo](assets/demo.mp4)** (4.5 minutes, with narration): from
+connecting a server to reading the results and publishing them to Tableau.
+
 Keep two things in mind:
 
 - **The tool evaluates the model the site is configured to use.** It cannot
