@@ -567,10 +567,8 @@ export async function probeGenerations(
 
 export const CABU_CONVERSATIONS_PATH = "/analytics-assistant/cabu/conversations";
 export const DASHBOARD_QA_OFF_MESSAGE =
-  "Tableau Agent in Dashboards is turned off for this site, so the Dashboard " +
-  "Narratives suite can't run here. A site " +
-  "administrator turns it on in Site Settings (Tableau Agent in Dashboards), then " +
-  "test the connection again.";
+  "Tableau Agent in Dashboards is turned off in Site Settings for this site. The " +
+  "suites of this release are unaffected.";
 export const DASHBOARD_QA_MISSING_MESSAGE =
   "This Tableau Server build has no Dashboard Q&A endpoint. The suites of this " +
   "release are unaffected.";

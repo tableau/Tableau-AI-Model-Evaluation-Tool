@@ -6,6 +6,11 @@ import Dashboard from './Dashboard';
 import { TourProvider } from './tour/TourContext';
 import type { Suite } from './launch';
 import { message } from './ui';
+import { SHOWN_FEATURES } from './featureGroups';
+
+// Both Tableau Agent in Dashboards suites are held back from this release, so
+// the home page has no Dashboards card to press; the check returns with them.
+const dashboardsTest = SHOWN_FEATURES.some((f) => f.key === 'dashboards') ? test : test.skip;
 
 const qa: Suite = {
   id: 'qa', content: 'qa', label: 'Insurance Claims', capability: 'dashboard-qa', adapter: 'cabu',
@@ -34,7 +39,7 @@ test('a missing status response is not presented as a confirmed unpublished dash
   expect(screen.getByText('Sample dashboard status could not be checked')).toBeTruthy();
 });
 
-test('Evaluate includes unpublished dashboard suites and starts them at once; jobs publish their content', async () => {
+dashboardsTest('Evaluate includes unpublished dashboard suites and starts them at once; jobs publish their content', async () => {
   const original = globalThis.fetch;
   const json = (body: unknown) => Promise.resolve({ ok: true, status: 200, json: async () => body } as Response);
   const launched: string[] = [];

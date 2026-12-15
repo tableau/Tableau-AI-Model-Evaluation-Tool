@@ -51,8 +51,6 @@ Keep two things in mind:
      - **Tableau Agent in Authoring**: the calculated field, visualization and
        color palette suites.
      - **Tableau Agent in Tableau Prep**: the Prep suites.
-     - **Tableau Agent in Dashboards**: the Dashboard Narratives and Questions
-       about a dashboard suites.
 
    > **Note:** A feature that is turned off is the most common reason a run fails
    > on every test case while the connection test passes.
@@ -217,7 +215,6 @@ results page. Past runs are in the **Evaluation History** tab.
 | Calculated fields in flows | Tableau Agent in Tableau Prep | 43 | About 5 minutes |
 | Plan a flow | Tableau Agent in Tableau Prep | 47 | About 10 minutes |
 | Understand the request | Tableau Agent in Tableau Prep | 564 | About 30 minutes |
-| Dashboard Narratives | Tableau Agent in Dashboards | 17 | About 5 minutes |
 
 [public-suites/README.md](public-suites/README.md) describes each suite and the
 public data sets it uses.

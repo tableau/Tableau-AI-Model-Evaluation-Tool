@@ -31,7 +31,7 @@ import { TDS } from './tdsTheme';
 import { isDevMode } from './devMode';
 import { fetchVisibleRuns } from './runVisibility';
 import { ACTIVE_STATUSES, RUNNING_STATUSES, runStatusInfo, isResumableRun, StatusCell } from './runStatus';
-import { CATEGORIES, FEATURES, categoryOfRun, featureOfRun, featureOfSuite } from './featureGroups';
+import { FEATURES, SHOWN_CATEGORIES, SHOWN_FEATURES, categoryOfRun, featureOfRun, featureOfSuite } from './featureGroups';
 import { SCOPE_OPTIONS, STATUS_FILTERS } from './RunHistoryPanel';
 import { getColorForLabel } from './ui';
 import {
@@ -133,9 +133,20 @@ function SiteSwitchLine({ stage, label }: { stage?: PreflightStage & { enabled?:
   );
 }
 
+/** Whether this release offers a Tableau Agent in Dashboards suite. While
+ *  both are held back, the site's Dashboards switch gates nothing, so the
+ *  connection test's line and note about it are left out. */
+const DASHBOARDS_OFFERED = SHOWN_FEATURES.some((f) => f.key === 'dashboards');
+
 /** The site settings the suites depend on, with the suites each one gates. */
 const SITE_SWITCHES: Array<{ key: 'dashboard_qa' | 'web_authoring'; setting: string; suites: string }> = [
-  { key: 'dashboard_qa', setting: 'Tableau Agent in Dashboards', suites: 'Dashboard Narratives' },
+  ...(DASHBOARDS_OFFERED
+    ? [{
+        key: 'dashboard_qa' as const,
+        setting: 'Tableau Agent in Dashboards',
+        suites: SHOWN_CATEGORIES.filter((c) => c.feature === 'dashboards').map((c) => c.label).join(' and '),
+      }]
+    : []),
   { key: 'web_authoring', setting: 'Tableau Agent in Authoring', suites: 'Build a visualization, Calculated fields and Color palettes' },
 ];
 
@@ -325,7 +336,7 @@ const PreflightReport: React.FC<{ result: PreflightResult }> = ({ result }) => {
             children: (
               <div style={{ fontSize: 12 }}>
                 {stageLines}
-                <SiteSwitchLine stage={result.dashboard_qa} label="Tableau Agent in Dashboards" />
+                {DASHBOARDS_OFFERED && <SiteSwitchLine stage={result.dashboard_qa} label="Tableau Agent in Dashboards" />}
                 <SiteSwitchLine stage={result.web_authoring} label="Tableau Agent in Authoring" />
                 {site?.models?.length ? (
                   <div style={{ marginTop: 8 }}>
@@ -807,7 +818,7 @@ const Dashboard: React.FC = () => {
    *  order the features are listed (bug bash 2026-10-23, items 3a and 8). A
    *  feature already in flight is left alone. */
   const startEvaluating = async () => {
-    const todo = FEATURES
+    const todo = SHOWN_FEATURES
       .filter((f) => !(evalsByFeature.get(f.key) || []).some((e) => ACTIVE_STATUSES.includes(e.status)))
       .map((f) => ({ key: f.key, runnable: runnableSuites(suitesByFeature.get(f.key) || []) }))
       .filter((f) => f.runnable.length > 0);
@@ -1531,7 +1542,7 @@ const Dashboard: React.FC = () => {
 
   // ---- evaluation setup: the three steps and their live state -----------------
 
-  const featuresWithSuites = FEATURES.filter((f) =>
+  const featuresWithSuites = SHOWN_FEATURES.filter((f) =>
     (suitesByFeature.get(f.key) || []).some((s) => s.available && s.path),
   );
   const testedFeatures = featuresWithSuites.filter((f) =>
@@ -1785,10 +1796,10 @@ const Dashboard: React.FC = () => {
         <Collapse
           activeKey={shownFeatures}
           onChange={setOpenFeatures}
-          items={FEATURES.map((f) => {
+          items={SHOWN_FEATURES.map((f) => {
             const featureEvals = evalsByFeature.get(f.key) || [];
             const featureSuites = suitesByFeature.get(f.key) || [];
-            const featureCats = CATEGORIES.filter((c) => c.feature === f.key && !c.held_back);
+            const featureCats = SHOWN_CATEGORIES.filter((c) => c.feature === f.key);
             // The card's "Last run" is the newest evaluation whatever its
             // state, with that state beside the time (decision of 2026-11-03:
             // a feature whose latest evaluations are all paused is not

@@ -1,4 +1,4 @@
-import { featureOfRun, featureOfRunner, featureOfSuite } from './featureGroups';
+import { CATEGORIES, FEATURES, SHOWN_CATEGORIES, SHOWN_FEATURES, featureOfRun, featureOfRunner, featureOfSuite } from './featureGroups';
 
 describe('featureOfSuite', () => {
   it('puts every Prep suite on the Prep card, whichever runner serves it', () => {
@@ -41,5 +41,23 @@ describe('featureOfSuite', () => {
     expect(featureOfRun({ ai_feature: 'dashboard-narratives', runner_name: 'renamed-runner' })).toBe('dashboards');
     expect(featureOfRun({ ai_feature: '', runner_name: 'prep-flow-plan-gen' })).toBe('prep');
     expect(featureOfRun({ runner_name: 'calc-prompt' })).toBe('viz');
+  });
+});
+
+describe('held-back capabilities', () => {
+  it('a feature is offered only while one of its capabilities is', () => {
+    // 2026-12-15: both Tableau Agent in Dashboards suites are held back, so
+    // the home page has no Dashboards card and the history filter no entry.
+    expect(SHOWN_CATEGORIES).toEqual(CATEGORIES.filter((c) => !c.held_back));
+    for (const f of FEATURES) {
+      const offered = CATEGORIES.some((c) => c.feature === f.key && !c.held_back);
+      expect(SHOWN_FEATURES.includes(f)).toBe(offered);
+    }
+    expect(SHOWN_FEATURES.map((f) => f.key)).toEqual(['viz', 'prep']);
+  });
+
+  it('a run recorded before the hold-back still names its feature', () => {
+    expect(featureOfRun({ ai_feature: 'dashboard-narratives' })).toBe('dashboards');
+    expect(FEATURES.some((f) => f.key === 'dashboards')).toBe(true);
   });
 });

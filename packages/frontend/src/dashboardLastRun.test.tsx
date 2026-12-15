@@ -5,6 +5,7 @@ import Dashboard from './Dashboard';
 import { TourProvider } from './tour/TourContext';
 import { mockObservationSocket } from './testingWebSocket';
 import type { RunProjection } from '@tableau-ai-eval/run-state';
+import { SHOWN_FEATURES } from './featureGroups';
 
 /** The feature card's "Last run" is the newest evaluation whatever its
  *  state, with that state beside the time; "Not yet tested" is only for a
@@ -50,7 +51,7 @@ describe('feature card last run', () => {
       expect(status.getAttribute('aria-label')).toBe(label);
       expect(status.textContent).toBe('');
       expect(status.querySelector('svg')).not.toBeNull();
-      expect(screen.queryAllByText('Not yet tested').length).toBe(2);  // the two other features
+      expect(screen.queryAllByText('Not yet tested').length).toBe(SHOWN_FEATURES.length - 1);  // the other features
     } finally {
       done();
     }
@@ -60,7 +61,7 @@ describe('feature card last run', () => {
     const done = await renderWith([]);
     try {
       expect(screen.queryAllByText('Last run:').length).toBe(0);
-      expect(screen.queryAllByText('Not yet tested').length).toBe(3);
+      expect(screen.queryAllByText('Not yet tested').length).toBe(SHOWN_FEATURES.length);
     } finally {
       done();
     }

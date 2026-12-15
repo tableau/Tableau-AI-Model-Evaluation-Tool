@@ -849,10 +849,10 @@ export function countPrepCases(pathStr: string): number {
  * Capabilities held back from this release. Their catalog entries, adapter and
  * tests stay in place so the suite returns with a one-line change; the listing
  * leaves them out and the home page shows no capability for them.
- * Questions about a dashboard (2026-11-06): its content folder is out of the
- * tree while the licence of one sample dataset is confirmed.
+ * Questions about a dashboard (2026-11-06): kept for a later release.
+ * Dashboard Narratives (2026-12-15): kept for a later release.
  */
-export const HELD_BACK_CAPABILITIES: ReadonlySet<string> = new Set(["dashboard-qa"]);
+export const HELD_BACK_CAPABILITIES: ReadonlySet<string> = new Set(["dashboard-qa", "dashboard-narratives"]);
 
 export function publicEntries(bases: SuiteBases): SuiteEntry[] {
   const base = bases.publicBase;

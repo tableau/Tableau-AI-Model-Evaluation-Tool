@@ -13,6 +13,12 @@ import type { Suite } from './launch';
 import { message } from './ui';
 import { mockObservationSocket } from './testingWebSocket';
 import type { RunProjection } from '@tableau-ai-eval/run-state';
+import { SHOWN_FEATURES } from './featureGroups';
+
+// Both Tableau Agent in Dashboards suites are held back from this release, so
+// the home page has no Dashboards card; its check returns with them.
+const DASHBOARDS_OFFERED = SHOWN_FEATURES.some((f) => f.key === 'dashboards');
+const dashboardsTest = DASHBOARDS_OFFERED ? test : test.skip;
 
 const calc: Suite = {
   id: 'calc-public', label: 'Calculated fields', capability: 'calc', runner: 'calc-prompt',
@@ -137,7 +143,7 @@ test("a feature whose suites the server keeps out says why on its disabled Evalu
   }
 });
 
-test("a feature's Evaluate hover names the suites the server keeps out beside the ones it runs", async () => {
+dashboardsTest("a feature's Evaluate hover names the suites the server keeps out beside the ones it runs", async () => {
   // Tableau Agent in Dashboards off on the site while Dashboard Narratives
   // still runs: the batch is one suite, and the hover says which suite is
   // left out and why, instead of listing only what runs (2026-11-04).

@@ -17,7 +17,6 @@ datasets, not about your published content.
 |---|---|---|---|---|
 | Calculated fields | Tableau Agent writing a calculated field | 166 | About 35 minutes | Deterministic; evaluator model optional |
 | Color palettes | Tableau suggesting a color palette for a chart | 34 | About 3 minutes | Deterministic; evaluator model optional |
-| Dashboard Narratives | Tableau Agent in Dashboards writing a dashboard narrative | 17 | About 5 minutes | Deterministic; evaluator model optional |
 | Calculated fields in flows (Prep) | Tableau Prep writing a calculated field for a flow step | 43 | About 5 minutes | Deterministic; evaluator model optional |
 | Plan a flow (Prep) | Tableau Prep planning the steps that clean and transform the data | 47 | About 10 minutes | Deterministic |
 | Understand the request (Prep) | Tableau Prep recognizing what the user wants to do | 564 | About 30 minutes | Deterministic |
@@ -35,16 +34,14 @@ free-text parts of an answer; the guide explains how to set it up.
 
 The Color palettes suite uses no dataset; its cases are in
 [color-palette/](color-palette/README.md) and the tool runs them on its own.
-Dashboard Narratives ([dashboard-narratives/](dashboard-narratives/README.md))
-carries everything the server needs inside each case: seventeen Tableau Public
-dashboards with the outliers and insights Tableau detected in them. The three
+The three
 Prep suites are in `prep/`, with their flows and step data in
 [prep-bench/](../prep-bench/README.md), each with its own README
 ([calculated fields in flows](prep/calc-gen/README.md),
 [plan a flow](prep/flow-plan-gen/README.md),
 [understand the request](prep/intent-gen/README.md)).
-A Questions about a dashboard suite (Tableau Agent in Dashboards answering a
-question about a dashboard's data) is not part of this release; it is planned
+The two Tableau Agent in Dashboards suites (Dashboard Narratives, and
+Questions about a dashboard) are not part of this release; they are planned
 for a later one. Each suite README is written for
 the server administrator running it: what it needs, what it does, how to read
 the scores, and the baseline it is compared with.
@@ -56,7 +53,6 @@ the scores, and the baseline it is compared with.
 | `vizgen/` | Viz Authoring cases (1,160 cases in 838 files) and their case-to-dataset mapping |
 | `calcs/` | Calc Generation cases and mapping |
 | `color-palette/` | Color Palettes cases (34); they refer to no dataset |
-| `dashboard-narratives/` | Dashboard Narratives cases (17, one Tableau Public dashboard each) |
 | `field-search/` | For the prompt-only runner: the dataset fields shown to the model for each case |
 | `fixtures/` | One JSON file per dataset, in the evaluator's fixture format (fields, types, sample values) |
 | `prep/` | The three Tableau Prep suites: `calc-gen/` (43 cases), `flow-plan-gen/` (47) and `intent-gen/` (564); the flows and step data they name are in `../prep-bench/` |

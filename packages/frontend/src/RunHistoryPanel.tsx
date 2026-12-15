@@ -18,7 +18,7 @@ import { Button, Checkbox, Popconfirm, Select, Tag, Tooltip, Typography, message
 import { DeleteOutlined, DownOutlined, HistoryOutlined, MenuFoldOutlined, RightOutlined } from './ui/icons';
 
 import { API_BASE } from './api';
-import { CATEGORIES, FEATURES, categoryOfRun, featureOfRun } from './featureGroups';
+import { FEATURES, SHOWN_CATEGORIES, SHOWN_FEATURES, categoryOfRun, featureOfRun } from './featureGroups';
 import { Evaluation, RunRecord, groupEvaluations } from './evaluationGroups';
 import { ACTIVE_STATUSES, RUNNING_STATUSES, runStatusInfo } from './runStatus';
 import { JudgeSpark, headlineText } from './headlineScores';
@@ -43,13 +43,13 @@ export const STATUS_FILTERS: Array<{ value: string; label: string; match: (e: Ev
 /** Feature and capability filter options: each feature, then its capabilities indented. */
 export const SCOPE_OPTIONS: Array<{ value: string; label: string; match: (e: Evaluation) => boolean }> = [
   { value: 'all', label: 'All features', match: () => true },
-  ...FEATURES.flatMap((f) => [
+  ...SHOWN_FEATURES.flatMap((f) => [
     {
       value: `feature:${f.key}`,
       label: f.short,
       match: (e: Evaluation) => e.runs.some((r) => featureOfRun(r) === f.key),
     },
-    ...CATEGORIES.filter((c) => c.feature === f.key).map((c) => ({
+    ...SHOWN_CATEGORIES.filter((c) => c.feature === f.key).map((c) => ({
       value: `cat:${c.key}`,
       label: ` ${c.label}`,
       match: (e: Evaluation) => e.runs.some((r) => categoryOfRun(r).key === c.key),

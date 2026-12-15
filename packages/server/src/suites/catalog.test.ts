@@ -140,11 +140,10 @@ test("the palette suite is public content from the tool's own folder", () => {
 });
 
 // ---------------------------------------------------------------------------
-// Tableau Agent in Dashboards: Questions about a dashboard is held back from
-// this release (its catalog entries stay; see HELD_BACK_CAPABILITIES), so no
-// dashboard-qa suite is listed and the Dashboards feature offers Dashboard
-// Narratives alone. Dashboard Narratives appears once its public folder holds
-// a case.
+// Tableau Agent in Dashboards: Questions about a dashboard and Dashboard
+// Narratives are both held back from this release (their catalog entries stay;
+// see HELD_BACK_CAPABILITIES), so no Dashboards suite is listed. The checks of
+// the listed Dashboard Narratives suite run again when it returns.
 // ---------------------------------------------------------------------------
 
 test("Questions about a dashboard is held back: no dashboard-qa suite is listed", () => {
@@ -156,9 +155,20 @@ test("Questions about a dashboard is held back: no dashboard-qa suite is listed"
   expect(PUBLIC_CATALOG.find((e) => e.id === "dashboard-qa-public")?.parts?.length).toBe(26);
 });
 
+test("Dashboard Narratives is held back: no dashboard-narratives suite is listed", () => {
+  expect(HELD_BACK_CAPABILITIES.has("dashboard-narratives")).toBe(true);
+  const listed = listSuites({ publicBase: REPO_PUBLIC });
+  expect(listed.filter((s) => s.capability.startsWith("dashboard-"))).toEqual([]);
+  expect(listed.some((s) => s.adapter === "narratives")).toBe(false);
+  // The entry itself is still in the catalog, ready to come back.
+  expect(PUBLIC_CATALOG.find((e) => e.id === "dashboard-narratives-public")?.adapter).toBe("narratives");
+});
+
+const NARRATIVES_HELD_BACK = HELD_BACK_CAPABILITIES.has("dashboard-narratives");
+
 // The Dashboard Narratives folder holds the shipped public suite, so the
 // capability is runnable and no placeholder is listed.
-test("Dashboard Narratives ships as a public suite with no placeholder", () => {
+test.skipIf(NARRATIVES_HELD_BACK)("Dashboard Narratives ships as a public suite with no placeholder", () => {
   const byId = new Map(listSuites({ publicBase: REPO_PUBLIC }).map((s) => [s.id, s]));
   const s = byId.get("dashboard-narratives-public")!;
   expect(s.available).toBe(true);
@@ -190,7 +200,7 @@ test("the Prep suites ship with the tool", () => {
   expect(byId.get("prep-calc-gen")!.path!.endsWith("calc-gen")).toBe(true);
 });
 
-test("the public Dashboard Narratives suite appears once it has cases", () => {
+test.skipIf(NARRATIVES_HELD_BACK)("the public Dashboard Narratives suite appears once it has cases", () => {
   const root = join(ROOT, "public-with-summaries");
   const cases = join(root, "dashboard-narratives", "cases");
   mkdirSync(cases, { recursive: true });

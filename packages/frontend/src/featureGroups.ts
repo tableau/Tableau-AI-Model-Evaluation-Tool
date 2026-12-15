@@ -65,7 +65,8 @@ export interface CategoryDef {
   capabilities: string[];
   runners: string[];
   /** Held back from this release: still maps its runs and suites to the
-   *  feature, but the home page shows no chip for it. */
+   *  feature, but the home page shows no chip for it. A feature whose
+   *  capabilities are all held back is not shown at all (SHOWN_FEATURES). */
   held_back?: boolean;
 }
 
@@ -73,12 +74,22 @@ export const CATEGORIES: CategoryDef[] = [
   { key: "calc", feature: "viz", label: "Calculated fields", task: "writes a formula from a request", capabilities: ["calc"], runners: ["calc-prompt"] },
   { key: "viz-authoring", feature: "viz", label: "Build a visualization", task: "turns a question into a chart", capabilities: ["viz-authoring"], runners: ["ect-server"] },
   { key: "palettes", feature: "viz", label: "Color palettes", task: "suggests a palette for a chart", capabilities: ["palettes"], runners: ["color-palettes-server"] },
-  { key: "dashboard-narratives", feature: "dashboards", label: "Dashboard Narratives", task: "describes a dashboard in prose", capabilities: ["dashboard-narratives"], runners: ["dashboard-viz-narrative-config"] },
+  { key: "dashboard-narratives", feature: "dashboards", label: "Dashboard Narratives", task: "describes a dashboard in prose", capabilities: ["dashboard-narratives"], runners: ["dashboard-viz-narrative-config"], held_back: true },
   { key: "dashboard-qa", feature: "dashboards", label: "Questions about a dashboard", task: "answers a question from the dashboard's data", capabilities: ["dashboard-qa"], runners: ["cabu-dashboard-qa"], held_back: true },
   { key: "prep-calc", feature: "prep", label: "Calculated fields in flows", task: "writes a formula for a flow step", capabilities: ["prep-calc"], runners: ["prep-calc-gen"] },
   { key: "prep-flow-plan", feature: "prep", label: "Plan a flow", task: "suggests the steps that clean and transform the data", capabilities: ["prep-flow-plan"], runners: ["prep-flow-plan-gen"] },
   { key: "prep-intent", feature: "prep", label: "Understand the request", task: "works out what the user asked for", capabilities: ["prep-intent"], runners: ["prep-intent-gen"] },
 ];
+
+/** The capabilities this release offers. */
+export const SHOWN_CATEGORIES: CategoryDef[] = CATEGORIES.filter((c) => !c.held_back);
+
+/** The features this release offers: those with a capability that is not
+ *  held back. FEATURES stays complete so a run recorded by an earlier
+ *  release still gets its feature's name. */
+export const SHOWN_FEATURES: FeatureDef[] = FEATURES.filter((f) =>
+  SHOWN_CATEGORIES.some((c) => c.feature === f.key),
+);
 
 /** The feature a runner id belongs to: the capability table first, then
  *  the id's prefix for a runner the table does not list yet. */

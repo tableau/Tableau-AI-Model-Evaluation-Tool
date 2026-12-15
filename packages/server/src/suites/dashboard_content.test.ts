@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { type EvalAdapter, AiEvalDb, SseState } from "@tableau-ai-eval/core";
 import { createNlqEvalApp, type NlqEvalApp } from "../routes/nlq_eval.ts";
 import { JobQueue } from "../worker/queue.ts";
-import { listSuites } from "./catalog.ts";
+import { HELD_BACK_CAPABILITIES, listSuites } from "./catalog.ts";
 import * as dc from "./dashboard_content.ts";
 import type { SettingsStore } from "./public_content.ts";
 
@@ -383,8 +383,12 @@ describe.skipIf(!CONTENT_PRESENT)("routes", () => {
     expect(suites["dashboard-qa-hls"].server_message).toContain("turned off");
     // The switch is the whole feature's: Dashboard Narratives is kept out too,
     // so the feature card's Evaluate is disabled with the reason (2026-11-04).
-    expect(suites["dashboard-narratives-public"].server_supported).toBe(false);
-    expect(suites["dashboard-narratives-public"].server_message).toContain("turned off");
+    if (HELD_BACK_CAPABILITIES.has("dashboard-narratives")) {
+      expect(suites["dashboard-narratives-public"]).toBeUndefined(); // held back: not listed at all
+    } else {
+      expect(suites["dashboard-narratives-public"].server_supported).toBe(false);
+      expect(suites["dashboard-narratives-public"].server_message).toContain("turned off");
+    }
     expect(suites["calcs-public"].server_supported).toBe(true);
     expect(body.dashboard_qa_off?.message).toBeTruthy();
     const r = await call(app, "POST", "/nlq-eval/run", {
@@ -415,8 +419,10 @@ describe.skipIf(!CONTENT_PRESENT)("routes", () => {
     });
     const body = (await call<SuitesResponse>(app, "GET", "/nlq-eval/suites")).body;
     const suites = Object.fromEntries(body.suites.map((s) => [s.id, s]));
-    expect(suites["dashboard-qa-hls"].server_supported).toBe(false);
-    expect(suites["dashboard-narratives-public"].server_supported).toBe(true);
+    if (HELD_BACK_CAPABILITIES.has("dashboard-qa")) expect(suites["dashboard-qa-hls"]).toBeUndefined();
+    else expect(suites["dashboard-qa-hls"].server_supported).toBe(false);
+    if (HELD_BACK_CAPABILITIES.has("dashboard-narratives")) expect(suites["dashboard-narratives-public"]).toBeUndefined();
+    else expect(suites["dashboard-narratives-public"].server_supported).toBe(true);
   });
 });
 

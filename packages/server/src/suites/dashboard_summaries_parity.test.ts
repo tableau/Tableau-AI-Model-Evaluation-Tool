@@ -2,13 +2,16 @@
 
 import { expect, test } from "bun:test";
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { listSuites } from "./catalog.ts";
+import { HELD_BACK_CAPABILITIES, listSuites } from "./catalog.ts";
 // The repository's own folders, not the env-resolved ones: other test files
 // point TABLEAU_AI_EVAL_* overrides elsewhere while this one loads.
 const REPO = join(import.meta.dir, "..", "..", "..", "..");
 const PUBLIC_ROOT = join(REPO, "public-suites");
+// Dashboard Narratives is held back from this release; where its content
+// folder is out of the tree the checks of the shipped cases wait for it.
+const CONTENT_PRESENT = existsSync(join(PUBLIC_ROOT, "dashboard-narratives", "cases"));
 const PUBLIC_DASHBOARDS = [
   "Alliance_Page.json", "main_page.json", "Employee_Churn.json", "Airlines_Page.json",
   "HR_Headcount_Executive_Summary.json", "Correlation_Dashboard.json", "Commission_Model.json",
@@ -60,7 +63,7 @@ function shape(doc: Doc): Doc {
   };
 }
 
-test("every public case has the shape the runner reads", () => {
+test.skipIf(!CONTENT_PRESENT)("every public case has the shape the runner reads", () => {
   const cases = publicCases();
   expect(Object.keys(cases).length).toBe(17);
   const reference = shape(cases["Expenses_Audit.json"]!);
@@ -79,7 +82,7 @@ test("every public case has the shape the runner reads", () => {
   expect(new Set(ids).size).toBe(ids.length);
 });
 
-test("the replacements are public and complete", () => {
+test.skipIf(!CONTENT_PRESENT)("the replacements are public and complete", () => {
   const cases = publicCases();
   expect(sorted(Object.keys(cases))).toEqual(sorted([...KEPT, ...PUBLIC_DASHBOARDS]));
   for (const replacement of PUBLIC_DASHBOARDS) {
@@ -101,7 +104,8 @@ test("the replacements are public and complete", () => {
   }
 });
 
-test("the tool lists all 17 public dashboards", () => {
+// Held back from this release (catalog.ts, HELD_BACK_CAPABILITIES): the suite is not listed.
+test.skipIf(HELD_BACK_CAPABILITIES.has("dashboard-narratives"))("the tool lists all 17 public dashboards", () => {
   const suites = listSuites({ publicBase: PUBLIC_ROOT });
   const pub = suites.find((s) => s.id === "dashboard-narratives-public")!;
   expect(pub.case_count).toBe(17);
